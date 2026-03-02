@@ -9,10 +9,10 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
-        // Хранит prereqs для каждого курса
+
         HashMap<String, HashSet<String>> prereqs = new HashMap<>();
 
-        // Хранит completed курсы для каждого студента
+
         HashMap<String, HashSet<String>> completed = new HashMap<>();
 
         while (true) {
