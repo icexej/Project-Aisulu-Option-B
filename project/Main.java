@@ -4,7 +4,7 @@ import java.util.Scanner;
 
 public class Main {
 
-    // Проверка допустимого имени (буквы, цифры, _)
+    // Checking for a valid name (letters, numbers, _)
     static boolean isValidName(String name) {
         return name != null && name.matches("[A-Za-z0-9_]+");
     }
@@ -31,7 +31,7 @@ public class Main {
             String[] parts = input.split("\\s+");
             String command = parts[0];
 
-            // ================= HELP =================
+            //  HELP
             if (command.equalsIgnoreCase("HELP")) {
                 System.out.println("*** Available commands ***");
                 System.out.println("ADD_COURSE <C> (Adds a new course to the system.)");
@@ -44,13 +44,13 @@ public class Main {
                 continue;
             }
 
-            // ================= EXIT =================
+            //  EXIT
             if (command.equalsIgnoreCase("EXIT")) {
                 System.out.println("Goodbye!");
                 break;
             }
 
-            // ================= ADD_COURSE =================
+            //  ADD_COURSE
             if (command.equalsIgnoreCase("ADD_COURSE")) {
 
                 if (parts.length < 2 || !isValidName(parts[1])) {
@@ -73,7 +73,7 @@ public class Main {
                 continue;
             }
 
-            // ================= ADD_PREREQ =================
+            //  ADD_PREREQ
             if (command.equalsIgnoreCase("ADD_PREREQ")) {
 
                 if (parts.length < 3 ||
@@ -105,7 +105,7 @@ public class Main {
                 continue;
             }
 
-            // ================= PREREQS =================
+            //  PREREQS
             if (command.equalsIgnoreCase("PREREQS")) {
 
                 if (parts.length < 2 || !isValidName(parts[1])) {
@@ -124,7 +124,7 @@ public class Main {
                 continue;
             }
 
-            // ================= COMPLETE =================
+            //  COMPLETE
             if (command.equalsIgnoreCase("COMPLETE")) {
 
                 if (parts.length < 3 ||
@@ -145,7 +145,7 @@ public class Main {
                 continue;
             }
 
-            // ================= DONE =================
+            //  DONE
             if (command.equalsIgnoreCase("DONE")) {
 
                 if (parts.length < 2 || !isValidName(parts[1])) {
@@ -164,7 +164,7 @@ public class Main {
                 continue;
             }
 
-            // ================= CAN_TAKE =================
+            //  CAN_TAKE
             if (command.equalsIgnoreCase("CAN_TAKE")) {
 
                 if (parts.length < 3 ||
@@ -179,7 +179,7 @@ public class Main {
 
                 HashSet<String> coursePrereqs = prereqs.get(course);
 
-                // Если курс неизвестен или без prereqs → YES
+                // If the course is unknown or has no prereqs → YES
                 if (coursePrereqs == null || coursePrereqs.isEmpty()) {
                     System.out.println("YES");
                     continue;
@@ -190,7 +190,7 @@ public class Main {
 
                 boolean canTake = true;
 
-                // Проверяем каждый prerequisite
+                // We check each prerequisite
                 for (String p : coursePrereqs) {
                     if (!studentCompleted.contains(p)) {
                         canTake = false;
