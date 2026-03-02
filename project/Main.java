@@ -4,72 +4,133 @@ import java.util.Scanner;
 
 public class Main {
 
+    // Проверка допустимого имени (буквы, цифры, _)
+    static boolean isValidName(String name) {
+        return name != null && name.matches("[A-Za-z0-9_]+");
+    }
+
     public static void main(String[] args) {
-        System.out.println("Type HELP for instruction.");
 
         Scanner scanner = new Scanner(System.in);
 
-
+        // course -> prereqs
         HashMap<String, HashSet<String>> prereqs = new HashMap<>();
 
-
+        // student -> completed courses
         HashMap<String, HashSet<String>> completed = new HashMap<>();
+
+        System.out.println("Type HELP for instruction.");
 
         while (true) {
 
             System.out.print("> ");
-            String input = scanner.nextLine();
+            String input = scanner.nextLine().trim();
 
-            if (input.trim().isEmpty()) continue;
+            if (input.isEmpty()) continue;
 
-            String[] parts = input.split(" ");
+            String[] parts = input.split("\\s+");
             String command = parts[0];
 
-            // EXIT
+            // ================= HELP =================
+            if (command.equalsIgnoreCase("HELP")) {
+                System.out.println("*** Available commands ***");
+                System.out.println("ADD_COURSE <C> (Adds a new course to the system.)");
+                System.out.println("ADD_PREREQ <C> <P> (Adds a prerequisite to the course.)");
+                System.out.println("PREREQS <C> (Shows the prerequisite of the course.)");
+                System.out.println("COMPLETE <student> <C> (It indicates that the student has completed the course.)");
+                System.out.println("DONE <student> (Shows all completed courses for the student.)" );
+                System.out.println("CAN_TAKE <student> <C> (Checks whether a student can take a course.)");
+                System.out.println("EXIT (Terminates the program.)");
+                continue;
+            }
+
+            // ================= EXIT =================
             if (command.equalsIgnoreCase("EXIT")) {
                 System.out.println("Goodbye!");
                 break;
             }
 
-            // ADD_COURSE
+            // ================= ADD_COURSE =================
             if (command.equalsIgnoreCase("ADD_COURSE")) {
 
-                if (parts.length < 2) {
-                    System.out.println("Usage: ADD_COURSE <course>");
+                if (parts.length < 2 || !isValidName(parts[1])) {
+                    System.out.println("Invalid course name");
                     continue;
                 }
 
                 String course = parts[1];
 
+                boolean existed = prereqs.containsKey(course);
+
                 prereqs.putIfAbsent(course, new HashSet<>());
 
-                System.out.println("Course added: " + course);
+                if (!existed) {
+                    System.out.println("Added course: " + course);
+                } else {
+                    System.out.println("Course already exists: " + course);
+                }
+
                 continue;
             }
 
-            // ADD_PREREQ
+            // ================= ADD_PREREQ =================
             if (command.equalsIgnoreCase("ADD_PREREQ")) {
 
-                if (parts.length < 3) {
-                    System.out.println("Usage: ADD_PREREQ <course> <prerequisite>");
+                if (parts.length < 3 ||
+                        !isValidName(parts[1]) ||
+                        !isValidName(parts[2])) {
+                    System.out.println("Invalid identifiers");
                     continue;
                 }
 
                 String course = parts[1];
                 String prereq = parts[2];
 
+                if (course.equals(prereq)) {
+                    System.out.println("A course cannot be its own prerequisite");
+                    continue;
+                }
+
                 prereqs.putIfAbsent(course, new HashSet<>());
+                prereqs.putIfAbsent(prereq, new HashSet<>());
+
+                if (prereqs.get(prereq).contains(course)) {
+                    System.out.println("Warning: Potential cycle");
+                }
+
                 prereqs.get(course).add(prereq);
 
-                System.out.println("Prerequisite added: " + prereq + " -> " + course);
+                System.out.println("Added prereq: " + prereq + " -> " + course);
+
                 continue;
             }
 
-            // COMPLETE
+            // ================= PREREQS =================
+            if (command.equalsIgnoreCase("PREREQS")) {
+
+                if (parts.length < 2 || !isValidName(parts[1])) {
+                    System.out.println("Invalid course name");
+                    continue;
+                }
+
+                String course = parts[1];
+
+                if (!prereqs.containsKey(course)) {
+                    System.out.println("Course not found");
+                } else {
+                    System.out.println("Prereqs for " + course + ": " + prereqs.get(course));
+                }
+
+                continue;
+            }
+
+            // ================= COMPLETE =================
             if (command.equalsIgnoreCase("COMPLETE")) {
 
-                if (parts.length < 3) {
-                    System.out.println("Usage: COMPLETE <student> <course>");
+                if (parts.length < 3 ||
+                        !isValidName(parts[1]) ||
+                        !isValidName(parts[2])) {
+                    System.out.println("Invalid identifiers");
                     continue;
                 }
 
@@ -80,14 +141,36 @@ public class Main {
                 completed.get(student).add(course);
 
                 System.out.println(student + " completed " + course);
+
                 continue;
             }
 
-            // CAN_TAKE
+            // ================= DONE =================
+            if (command.equalsIgnoreCase("DONE")) {
+
+                if (parts.length < 2 || !isValidName(parts[1])) {
+                    System.out.println("Invalid student name");
+                    continue;
+                }
+
+                String student = parts[1];
+
+                if (!completed.containsKey(student)) {
+                    System.out.println("No record");
+                } else {
+                    System.out.println(completed.get(student));
+                }
+
+                continue;
+            }
+
+            // ================= CAN_TAKE =================
             if (command.equalsIgnoreCase("CAN_TAKE")) {
 
-                if (parts.length < 3) {
-                    System.out.println("Usage: CAN_TAKE <student> <course>");
+                if (parts.length < 3 ||
+                        !isValidName(parts[1]) ||
+                        !isValidName(parts[2])) {
+                    System.out.println("Invalid identifiers");
                     continue;
                 }
 
@@ -96,97 +179,30 @@ public class Main {
 
                 HashSet<String> coursePrereqs = prereqs.get(course);
 
+                // Если курс неизвестен или без prereqs → YES
                 if (coursePrereqs == null || coursePrereqs.isEmpty()) {
                     System.out.println("YES");
                     continue;
                 }
 
-                HashSet<String> studentCompleted = completed.get(student);
-
-                if (studentCompleted == null) {
-                    System.out.println("NO");
-                    continue;
-                }
+                HashSet<String> studentCompleted =
+                        completed.getOrDefault(student, new HashSet<>());
 
                 boolean canTake = true;
 
-                for (String prereq : coursePrereqs) {
-                    if (!studentCompleted.contains(prereq)) {
+                // Проверяем каждый prerequisite
+                for (String p : coursePrereqs) {
+                    if (!studentCompleted.contains(p)) {
                         canTake = false;
                         break;
                     }
                 }
 
-                if (canTake) {
-                    System.out.println("YES");
-                } else {
-                    System.out.println("NO");
-                }
-
+                System.out.println(canTake ? "YES" : "NO");
                 continue;
             }
 
-            // DONE
-            if (command.equalsIgnoreCase("DONE")) {
-
-                if (parts.length < 2) {
-                    System.out.println("Usage: DONE <student>");
-                    continue;
-                }
-
-                String student = parts[1];
-
-                HashSet<String> studentCompleted = completed.get(student);
-
-                if (studentCompleted == null) {
-                    System.out.println("No record");
-                } else {
-                    System.out.println("Completed courses: " + studentCompleted);
-                }
-
-                continue;
-            }
-
-            // PREREQS
-            if (command.equalsIgnoreCase("PREREQS")) {
-
-                if (parts.length < 2) {
-                    System.out.println("Usage: PREREQS <course>");
-                    continue;
-                }
-
-                String course = parts[1];
-
-                if (!prereqs.containsKey(course)) {
-                    System.out.println("Course not found");
-                    continue;
-                }
-
-                HashSet<String> coursePrereqs = prereqs.get(course);
-
-                if (coursePrereqs.isEmpty()) {
-                    System.out.println("No prerequisites");
-                } else {
-                    System.out.println("Prerequisites: " + coursePrereqs);
-                }
-
-                continue;
-            }
-
-            // HELP
-            if (command.equalsIgnoreCase("HELP")) {
-                System.out.println("*** Available commands ***");
-                System.out.println("ADD_COURSE <course> (Adds a new course to the system.)");
-                System.out.println("ADD_PREREQ <course> <prerequisite> (Adds a prerequisite to the course.)");
-                System.out.println("COMPLETE <student> <course> (It indicates that the student has completed the course.)");
-                System.out.println("CAN_TAKE <student> <course> (Checks whether a student can take a course.)");
-                System.out.println("DONE <student> (Shows all completed courses for the student.)");
-                System.out.println("PREREQS <course> (Shows the prerequisite of the course.)");
-                System.out.println("EXIT (Terminates the program.)");
-                continue;
-            }
-
-            System.out.println("Unknown command. Type HELP.");
+            System.out.println("Unknown command");
         }
 
         scanner.close();
