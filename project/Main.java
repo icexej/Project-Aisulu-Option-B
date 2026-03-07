@@ -41,6 +41,7 @@ public class Main {
                 System.out.println("DONE <student> (Shows all completed courses for the student.)" );
                 System.out.println("CAN_TAKE <student> <C> (Checks whether a student can take a course.)");
                 System.out.println("EXIT (Terminates the program.)");
+                System.out.println("TEST_TIME");
                 continue;
             }
 
@@ -48,6 +49,22 @@ public class Main {
             if (command.equalsIgnoreCase("EXIT")) {
                 System.out.println("Goodbye!");
                 break;
+            }
+
+            // TEST_TIME
+            if (command.equalsIgnoreCase("TEST_TIME")) {
+
+                long start = System.nanoTime();
+
+                for (int i = 0; i < 100000; i++) {
+                    prereqs.containsKey("CS101");
+                }
+
+                long end = System.nanoTime();
+
+                System.out.println("Time for 100000 lookups: " + (end - start) + " ns");
+
+                continue;
             }
 
             //  ADD_COURSE
